@@ -45,6 +45,22 @@ app.get('/api/search-youtube', async (req, res) => {
     const searchResp = await axios.get(searchUrl, { params: searchParams });
     const items = searchResp.data.items || [];
     
+    // 2) Ambil detail video (durasi, definition) dengan videos.list
+    const videoIds = items.map(i => i.id.videoId).join(',');
+    let videosMap = {};
+    if (videoIds) {
+      const vResp = await axios.get('https://www.googleapis.com/youtube/v3/videos', {
+        params: {
+          key: YT_KEY,
+          part: 'contentDetails,statistics',
+          id: videoIds
+        }
+      });
+      for (const v of vResp.data.items || []) {
+        videosMap[v.id] = v;
+      }
+    }
+    
     res.json({ items });
 
   } catch (error) {
