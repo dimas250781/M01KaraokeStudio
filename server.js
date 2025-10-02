@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 const express = require('express');
 const axios = require('axios');
@@ -61,11 +60,30 @@ app.get('/api/search-youtube', async (req, res) => {
       }
     }
     
-    res.json({ items });
+    // 3) Format response ke frontend
+    const results = items.map(it => {
+      const vid = it.id.videoId;
+      const snip = it.snippet;
+      const vdet = videosMap[vid] || {};
+      return {
+        id: vid,
+        title: snip.title,
+        channelTitle: snip.channelTitle,
+        description: snip.description,
+        thumbnail: snip.thumbnails?.high?.url || snip.thumbnails?.default?.url,
+        // contentDetails if available
+        duration: vdet.contentDetails?.duration || null,
+        viewCount: vdet.statistics?.viewCount || null,
+        // embed url untuk player
+        embedUrl: `https://www.youtube.com/embed/${vid}?rel=0&showinfo=0&iv_load_policy=3`
+      };
+    });
 
-  } catch (error) {
-    console.error('Error searching YouTube:', error.response ? error.response.data : error.message);
-    res.status(500).json({ error: 'Failed to search YouTube' });
+    res.json({ items: results });
+
+  } catch (err) {
+    console.error('YT search error', err?.response?.data || err.message);
+    res.status(500).json({ error: 'youtube_search_failed', details: err?.response?.data || err.message });
   }
 });
 
