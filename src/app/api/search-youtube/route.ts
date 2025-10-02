@@ -62,12 +62,11 @@ export async function GET(request: Request) {
     const filteredItems = items.filter((item: any) => {
       const title = item.snippet.title.toLowerCase();
       const channelTitle = item.snippet.channelTitle.toLowerCase();
-      const fullText = `${title} ${channelTitle}`;
-
+      
       const hasKaraokeTerm = title.includes('karaoke') || title.includes('instrumental');
       const isNotBlacklisted = !title.includes('cover') && !title.includes('live') && !title.includes('remix');
       
-      // Prioritize official channels
+      // Prioritaskan channel resmi karaoke
       if (channelTitle.includes('karaoke') && isNotBlacklisted) {
           return true;
       }
