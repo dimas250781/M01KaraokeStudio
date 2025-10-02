@@ -3,17 +3,6 @@ import axios from 'axios';
 
 const YT_KEY = process.env.YOUTUBE_API_KEY;
 
-// Utility: add karaoke heuristics to query
-function buildKaraokeQuery(q: string) {
-  const karaokeTerms = [
-    'karaoke', 'lyrics', 'instrumental', 'karaoke version', 'with lyrics', 'official karaoke',
-    'playback', 'backing track'
-  ];
-  const blacklist = ['cover', 'live', 'remix', 'acoustic'];
-  const qClean = String(q || '').trim();
-  return `${qClean} ${karaokeTerms.join(' ')} -${blacklist.join(' -')}`;
-}
-
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   let q = searchParams.get('q') || '';
@@ -23,33 +12,29 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'youtube_search_failed', details: 'Server configuration error: Missing API key.' }, { status: 500 });
   }
 
-  // Keyword mapping
-  const keywordMap: { [key: string]: string } = {
-    "dewa": "Dewa 19",
-    "noah": "Noah Band",
-    "slank": "Slank",
-    "ungu": "Ungu Band",
-    "sheila": "Sheila on 7"
-  };
-
-  const qLower = q.toLowerCase();
-  if (keywordMap[qLower]) {
-    q = keywordMap[qLower];
-  }
-
   if (!q.trim()) {
     return NextResponse.json({ items: [] });
   }
 
   try {
+    // 🧠 Pembersihan kata pencarian biar lebih akurat
+    q = q
+      .replace(/official/gi, '')
+      .replace(/video/gi, '')
+      .replace(/lirik/gi, '')
+      .trim();
+    
+    // ✨ Buat query lebih spesifik ke YouTube
+    const finalQuery = `${q} karaoke version instrumental lyrics band audio`;
+
     // 1) search.list to find videos
     const searchUrl = 'https://www.googleapis.com/youtube/v3/search';
     const searchApiParams = {
       key: YT_KEY,
       part: 'snippet',
-      q: buildKaraokeQuery(q),
+      q: finalQuery,
       type: 'video',
-      maxResults: 25,
+      maxResults: 30,
       videoEmbeddable: 'true',
       safeSearch: 'moderate',
       videoCategoryId: '10' // Music category
@@ -57,25 +42,29 @@ export async function GET(request: Request) {
 
     const searchResp = await axios.get(searchUrl, { params: searchApiParams });
     const items = searchResp.data.items || [];
+
+    if (!items) {
+        return NextResponse.json({ error: 'No results from YouTube API' }, { status: 500 });
+    }
     
-    // ✅ Filter hasil biar lebih bersih
-    const filteredItems = items.filter((item: any) => {
+    // 🎯 Filter hasil biar hanya menampilkan video karaoke asli
+    const filtered = items.filter((item: any) => {
       const title = item.snippet.title.toLowerCase();
-      const channelTitle = item.snippet.channelTitle.toLowerCase();
-      
-      const hasKaraokeTerm = title.includes('karaoke') || title.includes('instrumental');
-      const isNotBlacklisted = !title.includes('cover') && !title.includes('live') && !title.includes('remix');
-      
-      // Prioritaskan channel resmi karaoke
-      if (channelTitle.includes('karaoke') && isNotBlacklisted) {
-          return true;
-      }
-      
-      return hasKaraokeTerm && isNotBlacklisted;
+      return (
+        title.includes('karaoke') &&
+        !title.includes('cover') &&
+        !title.includes('remix') &&
+        !title.includes('live') &&
+        !title.includes('reaction')
+      );
     });
 
+    // Kalau hasil terlalu sedikit, fallback tanpa filter
+    const finalItems = filtered.length > 3 ? filtered : items;
+
+
     // 2) Get video details (duration, statistics) with videos.list
-    const videoIds = filteredItems.map((i: any) => i.id.videoId).join(',');
+    const videoIds = finalItems.map((i: any) => i.id.videoId).join(',');
     let videosMap: { [key: string]: any } = {};
 
     if (videoIds) {
@@ -92,7 +81,7 @@ export async function GET(request: Request) {
     }
     
     // 3) Format response for the frontend
-    const results = filteredItems.map((it: any) => {
+    const results = finalItems.map((it: any) => {
       const vid = it.id.videoId;
       const snip = it.snippet;
       const vdet = videosMap[vid] || {};
@@ -111,7 +100,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ items: results });
 
   } catch (err: any) {
-    console.error('YT search error', err?.response?.data || err.message);
+    console.error('❌ Error fetching YouTube data:', err?.response?.data || err.message);
     return NextResponse.json({ error: 'youtube_search_failed', details: err?.response?.data?.error?.message || err.message }, { status: 500 });
   }
 }
