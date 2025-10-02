@@ -49,9 +49,10 @@ export async function GET(request: Request) {
       part: 'snippet',
       q: buildKaraokeQuery(q),
       type: 'video',
-      maxResults: 15,
+      maxResults: 25,
       videoEmbeddable: 'true',
-      safeSearch: 'moderate'
+      safeSearch: 'moderate',
+      videoCategoryId: '10' // Music category
     };
 
     const searchResp = await axios.get(searchUrl, { params: searchApiParams });
