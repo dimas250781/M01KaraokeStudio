@@ -1,7 +1,6 @@
 "use client";
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import type { Song } from '@/lib/songs';
 import { cn } from '@/lib/utils';
@@ -20,7 +19,7 @@ export function SongCard({ song }: { song: Song }) {
   };
 
   return (
-    <Link href={`/now-singing/${song.id}`} className="group block">
+    <div className="group block">
       <div className="relative aspect-square w-full bg-card rounded-lg overflow-hidden transition-all duration-300 group-hover:shadow-2xl group-hover:shadow-primary/20">
         <Image
           src={song.albumArtUrl}
@@ -49,6 +48,6 @@ export function SongCard({ song }: { song: Song }) {
         <h3 className="font-semibold text-foreground truncate">{song.title}</h3>
         <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
       </div>
-    </Link>
+    </div>
   );
 }

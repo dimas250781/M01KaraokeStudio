@@ -4,10 +4,14 @@ import { useState, useMemo } from 'react';
 import { songs } from '@/lib/songs';
 import { SongCard } from '@/components/song-card';
 import { Input } from '@/components/ui/input';
-import { Search, Music } from 'lucide-react';
+import { Search, Music, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function SearchPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
 
   const filteredSongs = useMemo(() => {
     if (!searchTerm.trim()) {
@@ -21,6 +25,14 @@ export default function SearchPage() {
         song.genre.toLowerCase().includes(lowercasedTerm)
     );
   }, [searchTerm]);
+
+  const selectedSong = useMemo(() => {
+    return songs.find(song => song.id === selectedSongId);
+  }, [selectedSongId]);
+
+  const handleSongClick = (songId: string) => {
+    setSelectedSongId(songId);
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -39,10 +51,43 @@ export default function SearchPage() {
         </div>
       </header>
 
+      {selectedSong && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={() => setSelectedSongId(null)}>
+          <Card className="w-full max-w-3xl bg-card overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="relative aspect-video">
+              <iframe
+                src={`https://www.youtube.com/embed/${selectedSong.youtubeId}?autoplay=1&rel=0`}
+                title={selectedSong.title}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full"
+              ></iframe>
+            </div>
+            <CardContent className="p-4">
+              <div className="flex justify-between items-start">
+                  <div>
+                    <h2 className="text-2xl font-bold">{selectedSong.title}</h2>
+                    <p className="text-muted-foreground">{selectedSong.artist}</p>
+                  </div>
+                  <Button variant="ghost" size="icon" onClick={() => setSelectedSongId(null)}>
+                      <X className="h-6 w-6" />
+                  </Button>
+              </div>
+              <Button asChild className="mt-4">
+                <Link href={`/now-singing/${selectedSong.id}`}>Go to Karaoke Room</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {searchTerm.trim() && filteredSongs.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
           {filteredSongs.map((song) => (
-            <SongCard key={song.id} song={song} />
+            <div key={song.id} onClick={() => handleSongClick(song.id)} className="cursor-pointer">
+              <SongCard song={song} />
+            </div>
           ))}
         </div>
       )}

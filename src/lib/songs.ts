@@ -8,6 +8,7 @@ export interface Song {
   albumArtUrl: string;
   albumArtHint: string;
   lyrics: string[];
+  youtubeId: string;
 }
 
 const findImage = (id: string) => {
@@ -33,6 +34,7 @@ export const songs: Song[] = [
       "Let the music take control",
       "And free your futuristic soul",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
   {
     id: '2',
@@ -51,6 +53,7 @@ export const songs: Song[] = [
       "Wishing you were by my side",
       "Nowhere to run, nowhere to hide",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
   {
     id: '3',
@@ -69,6 +72,7 @@ export const songs: Song[] = [
       "Across the universe I roam",
       "The endless space, I call it home",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
     {
     id: '4',
@@ -87,6 +91,7 @@ export const songs: Song[] = [
       "Our love is vast, an endless sea",
       "Forever, you belong to me",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
   {
     id: '5',
@@ -105,6 +110,7 @@ export const songs: Song[] = [
         "The engine hums a steady tune",
         "Beneath the pale and silver moon",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
   {
     id: '6',
@@ -123,6 +129,7 @@ export const songs: Song[] = [
       "I am the king of all I see",
       "A crowning moment, finally",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
   {
     id: '7',
@@ -141,6 +148,7 @@ export const songs: Song[] = [
       "But in my heart, the memory stays",
       "Through all my nights and all my days",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
   {
     id: '8',
@@ -159,6 +167,7 @@ export const songs: Song[] = [
       "Connected through a fragile wire",
       "You are my one true heart's desire",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
     {
     id: '9',
@@ -177,6 +186,7 @@ export const songs: Song[] = [
       "Stronger than I was before",
       "And I'll be coming back for more",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
   {
     id: '10',
@@ -195,5 +205,6 @@ export const songs: Song[] = [
       "But we'll remember all the fun",
       "Until a new summer has begun",
     ],
+    youtubeId: "dQw4w9WgXcQ",
   },
 ];
