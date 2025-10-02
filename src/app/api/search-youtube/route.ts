@@ -6,10 +6,10 @@ const YT_KEY = process.env.YOUTUBE_API_KEY;
 // Utility: add karaoke heuristics to query
 function buildKaraokeQuery(q: string) {
   const karaokeTerms = [
-    'karaoke', 'instrumental', 'karaoke version', 'with lyrics', 'official karaoke',
-    'playback', 'backing track', 'karaoke instrumental'
+    'karaoke', 'lyrics', 'instrumental', 'karaoke version', 'with lyrics', 'official karaoke',
+    'playback', 'backing track'
   ];
-  const blacklist = ['cover', 'remix', 'acoustic', 'live'];
+  const blacklist = ['cover', 'live', 'remix', 'acoustic'];
   const qClean = String(q || '').trim();
   return `${qClean} ${karaokeTerms.join(' ')} -${blacklist.join(' -')}`;
 }
