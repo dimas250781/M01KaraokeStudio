@@ -58,8 +58,25 @@ export async function GET(request: Request) {
     const searchResp = await axios.get(searchUrl, { params: searchApiParams });
     const items = searchResp.data.items || [];
     
+    // ✅ Filter hasil biar lebih bersih
+    const filteredItems = items.filter((item: any) => {
+      const title = item.snippet.title.toLowerCase();
+      const channelTitle = item.snippet.channelTitle.toLowerCase();
+      const fullText = `${title} ${channelTitle}`;
+
+      const hasKaraokeTerm = title.includes('karaoke') || title.includes('instrumental');
+      const isNotBlacklisted = !title.includes('cover') && !title.includes('live') && !title.includes('remix');
+      
+      // Prioritize official channels
+      if (channelTitle.includes('karaoke') && isNotBlacklisted) {
+          return true;
+      }
+      
+      return hasKaraokeTerm && isNotBlacklisted;
+    });
+
     // 2) Get video details (duration, statistics) with videos.list
-    const videoIds = items.map((i: any) => i.id.videoId).join(',');
+    const videoIds = filteredItems.map((i: any) => i.id.videoId).join(',');
     let videosMap: { [key: string]: any } = {};
 
     if (videoIds) {
@@ -76,7 +93,7 @@ export async function GET(request: Request) {
     }
     
     // 3) Format response for the frontend
-    const results = items.map((it: any) => {
+    const results = filteredItems.map((it: any) => {
       const vid = it.id.videoId;
       const snip = it.snippet;
       const vdet = videosMap[vid] || {};
