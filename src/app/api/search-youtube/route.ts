@@ -16,11 +16,25 @@ function buildKaraokeQuery(q: string) {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const q = searchParams.get('q') || '';
+  let q = searchParams.get('q') || '';
 
   if (!YT_KEY) {
     console.error('YOUTUBE_API_KEY environment variable not set.');
     return NextResponse.json({ error: 'youtube_search_failed', details: 'Server configuration error: Missing API key.' }, { status: 500 });
+  }
+
+  // Keyword mapping
+  const keywordMap: { [key: string]: string } = {
+    "dewa": "Dewa 19",
+    "noah": "Noah Band",
+    "slank": "Slank",
+    "ungu": "Ungu Band",
+    "sheila": "Sheila on 7"
+  };
+
+  const qLower = q.toLowerCase();
+  if (keywordMap[qLower]) {
+    q = keywordMap[qLower];
   }
 
   if (!q.trim()) {
