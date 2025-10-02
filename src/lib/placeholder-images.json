@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "song1",
+      "description": "Album art 1",
+      "imageUrl": "https://images.unsplash.com/photo-1658489958427-325ded050829?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YWJzdHJhY3QlMjBtdXNpY3xlbnwwfHx8fDE3NTkzODM3OTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract music"
+    },
+    {
+      "id": "song2",
+      "description": "Album art 2",
+      "imageUrl": "https://images.unsplash.com/photo-1528620575091-7310b88d7ebd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuZW9uJTIwbGlnaHR8ZW58MHx8fHwxNzU5Mzk3NzYyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "neon light"
+    },
+    {
+      "id": "song3",
+      "description": "Album art 3",
+      "imageUrl": "https://images.unsplash.com/photo-1531819177115-428566ccfb50?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2l0eSUyMG5pZ2h0fGVufDB8fHx8MTc1OTM0OTExMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city night"
+    },
+    {
+      "id": "song4",
+      "description": "Album art 4",
+      "imageUrl": "https://images.unsplash.com/photo-1533735380053-eb8d0759b24a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx2aWJyYW50JTIwY29sb3JzfGVufDB8fHx8MTc1OTM2MDI3MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vibrant colors"
+    },
+    {
+      "id": "song5",
+      "description": "Album art 5",
+      "imageUrl": "https://images.unsplash.com/photo-1706466615917-e44750d177d7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyZXRybyUyMHdhdmV8ZW58MHx8fHwxNzU5MzQ3OTgzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "retro wave"
+    },
+    {
+      "id": "song6",
+      "description": "Album art 6",
+      "imageUrl": "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb25jZXJ0JTIwY3Jvd2R8ZW58MHx8fHwxNzU5MzU4NDA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "concert crowd"
+    },
+    {
+      "id": "song7",
+      "description": "Album art 7",
+      "imageUrl": "https://images.unsplash.com/photo-1676638281470-94102958b8e7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtaWNyb3Bob25lJTIwc3RhZ2V8ZW58MHx8fHwxNzU5MzEyMDgwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "microphone stage"
+    },
+    {
+      "id": "song8",
+      "description": "Album art 8",
+      "imageUrl": "https://images.unsplash.com/photo-1617994452722-4145e196248b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzb3VuZCUyMHdhdmVzfGVufDB8fHx8MTc1OTM4NDkxOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sound waves"
+    },
+    {
+      "id": "song9",
+      "description": "Album art 9",
+      "imageUrl": "https://images.unsplash.com/photo-1654611926276-1cdabf9bf46e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxnYWxheHklMjBzdGFyc3xlbnwwfHx8fDE3NTkzODA0Njh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "galaxy stars"
+    },
+    {
+      "id": "song10",
+      "description": "Album art 10",
+      "imageUrl": "https://images.unsplash.com/photo-1609790259392-ef9a324c0275?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmaXJld29ya3MlMjBuaWdodHxlbnwwfHx8fDE3NTkzMTY5MzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fireworks night"
+    }
+  ]
 }
