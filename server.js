@@ -29,21 +29,23 @@ app.get('/api/search-youtube', async (req, res) => {
     const q = req.query.q || '';
     if (!q.trim()) return res.json({ items: [] });
     
-    const searchQuery = buildKaraokeQuery(q);
-    const url = 'https://www.googleapis.com/youtube/v3/search';
-    
-    const response = await axios.get(url, {
-      params: {
-        part: 'snippet',
-        q: searchQuery,
-        key: YT_KEY,
-        type: 'video',
-        maxResults: 15,
-        videoEmbeddable: 'true',
-      },
-    });
+    // 1) search.list untuk cari video
+    const searchUrl = 'https://www.googleapis.com/youtube/v3/search';
+    const searchParams = {
+      key: YT_KEY,
+      part: 'snippet',
+      q: buildKaraokeQuery(q),
+      type: 'video',
+      maxResults: 12,
+      // order: 'relevance', // default
+      videoEmbeddable: 'true',
+      safeSearch: 'moderate'
+    };
 
-    res.json(response.data);
+    const searchResp = await axios.get(searchUrl, { params: searchParams });
+    const items = searchResp.data.items || [];
+    
+    res.json({ items });
 
   } catch (error) {
     console.error('Error searching YouTube:', error.response ? error.response.data : error.message);
