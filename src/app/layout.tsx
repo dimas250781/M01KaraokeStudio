@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AppShell } from '@/components/layout/app-shell';
+import { redirect } from 'next/navigation';
 
 export const metadata: Metadata = {
   title: 'M01Karaoke',
@@ -14,6 +15,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Since page.tsx is now effectively search, redirect root to /search
+  const RedirectToSearch = () => {
+    redirect('/search');
+  }
+  
   return (
     <html lang="en" className="dark" style={{ colorScheme: 'dark' }}>
       <head>
@@ -22,7 +28,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <AppShell>{children}</AppShell>
+        <AppShell>
+         { (children as any)?.type.displayName === 'HomePage' ? <RedirectToSearch /> : children }
+        </AppShell>
         <Toaster />
       </body>
     </html>

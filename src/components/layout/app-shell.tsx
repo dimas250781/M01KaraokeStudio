@@ -8,7 +8,7 @@ import { Home, Search, Heart, User, Music2 } from 'lucide-react';
 import { BottomNav } from './bottom-nav';
 
 const navItems = [
-  { href: '/', label: 'Home', icon: Home },
+  // { href: '/', label: 'Home', icon: Home },
   { href: '/search', label: 'Search', icon: Search },
   { href: '/favorites', label: 'Favorites', icon: Heart },
   { href: '/profile', label: 'Profile', icon: User },
@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <Sidebar side="left" variant="sidebar" collapsible="icon">
         <SidebarHeader className="p-4 items-center justify-center">
-          <Link href="/" aria-label="Home">
+          <Link href="/search" aria-label="Home">
             <Music2 className="w-8 h-8 text-primary" />
           </Link>
         </SidebarHeader>
