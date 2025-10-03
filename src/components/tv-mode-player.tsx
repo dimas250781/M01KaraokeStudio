@@ -19,13 +19,18 @@ interface Video {
     embedUrl: string;
 }
 
-export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+export default function TVModePlayer({ videos = [], initialIndex = 0 }: { videos: Video[], initialIndex?: number }) {
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    setCurrentIndex(initialIndex);
+    setIsPlaying(true);
+  }, [initialIndex, videos]);
 
   // 🧠 Pantau perubahan fullscreen
   useEffect(() => {
@@ -41,14 +46,14 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
   const handleNext = () => {
     if (currentIndex < videos.length - 1) {
       setCurrentIndex(currentIndex + 1);
-      setIsPlaying(false); // Start next video paused
+      setIsPlaying(true); 
     }
   };
 
   const handlePrev = () => {
     if (currentIndex > 0) {
       setCurrentIndex(currentIndex - 1);
-      setIsPlaying(false); // Start prev video paused
+      setIsPlaying(true);
     }
   };
 
@@ -91,19 +96,7 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
       }
     }
   };
-
-  // ▶️ Mulai karaoke
-  const playVideo = () => {
-    if (!isFullScreen) {
-      toggleFullScreen();
-    }
-    if (!isPlaying) {
-        handleTogglePlay();
-    }
-  };
   
-  // Update embedUrl. We keep autoplay=1 to start the first video automatically.
-  // Subsequent controls will be via postMessage.
   const embedUrl = currentVideo?.embedUrl ? 
     `${currentVideo.embedUrl}${isMuted ? '&mute=1' : '&mute=0'}` 
     : '';

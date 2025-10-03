@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import { Search } from 'lucide-react';
+import TVModePlayer from '@/components/tv-mode-player';
 
 interface YouTubeVideo {
   id: string;
@@ -23,9 +24,11 @@ interface YouTubeVideo {
 export default function SearchYouTubePage() {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<YouTubeVideo[]>([]);
-  const [selected, setSelected] = useState<YouTubeVideo | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [playlist, setPlaylist] = useState<YouTubeVideo[]>([]);
+  const [initialIndex, setInitialIndex] = useState(0);
+  const [showPlayer, setShowPlayer] = useState(false);
 
   async function doSearch(e?: React.FormEvent) {
     e?.preventDefault();
@@ -33,16 +36,13 @@ export default function SearchYouTubePage() {
     
     setLoading(true);
     setError(null);
-    setSelected(null);
     setResults([]);
+    setShowPlayer(false);
 
     try {
       const resp = await axios.get('/api/search-youtube', { params: { q } });
       const items: YouTubeVideo[] = resp.data.items || [];
       setResults(items);
-      if (items.length > 0) {
-        setSelected(items[0]);
-      }
     } catch (err) {
       console.error(err);
       setError('Failed to fetch search results. Please check your API key and try again.');
@@ -50,6 +50,12 @@ export default function SearchYouTubePage() {
       setLoading(false);
     }
   }
+
+  const handlePlay = (index: number) => {
+    setPlaylist(results);
+    setInitialIndex(index);
+    setShowPlayer(true);
+  };
 
   const renderResults = () => {
     if (loading) {
@@ -68,14 +74,14 @@ export default function SearchYouTubePage() {
         return null;
     }
 
-    return results.map(r => (
+    return results.map((r, index) => (
       <Card key={r.id} className="p-2 flex gap-3 items-center hover:bg-accent transition-colors">
         <Image src={r.thumbnail} alt={r.title} width={96} height={64} className="w-24 h-16 object-cover rounded" />
         <div className="flex-1 overflow-hidden">
           <div className="font-semibold truncate">{r.title}</div>
           <div className="text-sm text-muted-foreground truncate">{r.channelTitle}</div>
         </div>
-        <Button onClick={() => setSelected(r)} size="sm">Play</Button>
+        <Button onClick={() => handlePlay(index)} size="sm">Play</Button>
       </Card>
     ));
   }
@@ -111,23 +117,8 @@ export default function SearchYouTubePage() {
 
       <div className="grid md:grid-cols-3 gap-8">
         <div className="md:col-span-2">
-          {selected ? (
-            <Card>
-              <CardContent className="p-4">
-                <div className="aspect-video mb-4 bg-black rounded-md overflow-hidden">
-                    <iframe
-                      title={selected.title}
-                      src={selected.embedUrl}
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="w-full h-full"
-                    />
-                </div>
-                <h2 className="text-xl font-bold">{selected.title}</h2>
-                <p className="text-muted-foreground">{selected.channelTitle}</p>
-              </CardContent>
-            </Card>
+          {showPlayer ? (
+            <TVModePlayer videos={playlist} initialIndex={initialIndex} />
           ) : (
             !loading && (
               <Card className="md:col-span-2 flex items-center justify-center aspect-video border-dashed">
@@ -137,7 +128,7 @@ export default function SearchYouTubePage() {
               </Card>
             )
           )}
-          {loading && (
+          {loading && !showPlayer && (
             <div className="md:col-span-2">
               <Skeleton className="w-full aspect-video mb-4"/>
               <Skeleton className="h-6 w-3/4 mb-2"/>
