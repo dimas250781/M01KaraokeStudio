@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
-import { Search, Plus, Play, Music } from 'lucide-react';
+import { Search, Plus, Play, Music, X } from 'lucide-react';
 import TVModePlayer from '@/components/tv-mode-player';
 
 interface YouTubeVideo {
@@ -87,6 +87,10 @@ export default function KaraokeHomePage() {
 
   const addToPlaylist = (video: YouTubeVideo) => {
     setPlaylist((prev) => [...prev, video]);
+  };
+  
+  const removeFromPlaylist = (index: number) => {
+    setPlaylist((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handlePlayFromPlaylist = (index: number) => {
@@ -180,14 +184,17 @@ export default function KaraokeHomePage() {
                     <div className="text-center text-muted-foreground pt-4">Your queue is empty.</div>
                 ) : (
                     playlist.map((r, index) => (
-                        <Card key={`${r.id}-${index}`} className="p-2 flex gap-3 items-center hover:bg-accent/50 transition-colors">
+                        <Card key={`${r.id}-${index}`} className="p-2 flex gap-3 items-center hover:bg-accent/50 transition-colors group">
                             <span className="text-muted-foreground font-bold">{index + 1}</span>
                             <Image src={r.thumbnail} alt={r.title} width={64} height={42} className="w-16 h-11 object-cover rounded" />
                             <div className="flex-1 overflow-hidden">
-                            <div className="font-semibold truncate text-sm">{r.title}</div>
+                                <div className="font-semibold truncate text-sm">{r.title}</div>
                             </div>
                             <Button onClick={() => handlePlayFromPlaylist(index)} size="icon" variant="ghost" className="h-8 w-8">
                                 <Play className="h-4 w-4" />
+                            </Button>
+                            <Button onClick={() => removeFromPlaylist(index)} size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity">
+                                <X className="h-4 w-4" />
                             </Button>
                         </Card>
                     ))
