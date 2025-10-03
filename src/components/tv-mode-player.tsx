@@ -39,8 +39,10 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
   const currentVideo = videos[currentIndex];
 
   const handleNext = () => {
-    setIsPlaying(true);
-    setCurrentIndex((prev) => (prev + 1) % videos.length);
+    if (currentIndex < videos.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+      setIsPlaying(false); // Start next video paused
+    }
   };
 
   const handlePrev = () => {
@@ -70,13 +72,15 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
 
   // 🪄 Masuk & Keluar dari fullscreen
   const toggleFullScreen = () => {
+    const elem = playerContainerRef.current;
+    if (!elem) return;
+
     if (!document.fullscreenElement) {
-      const elem = playerContainerRef.current;
-      if (elem?.requestFullscreen) {
+      if (elem.requestFullscreen) {
         elem.requestFullscreen();
-      } else if ((elem as any)?.webkitRequestFullscreen) { /* Safari */
+      } else if ((elem as any).webkitRequestFullscreen) { /* Safari */
         (elem as any).webkitRequestFullscreen();
-      } else if ((elem as any)?.msRequestFullscreen) { /* IE11 */
+      } else if ((elem as any).msRequestFullscreen) { /* IE11 */
         (elem as any).msRequestFullscreen();
       }
     } else {
