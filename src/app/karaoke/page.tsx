@@ -90,7 +90,11 @@ export default function KaraokePage() {
       }, 1000); // Wait a bit for the window to be ready
     }
   };
-
+  
+  const playApplause = () => {
+    const audio = new Audio('/sounds/applause.mp3');
+    audio.play();
+  };
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -104,16 +108,12 @@ export default function KaraokePage() {
         const nextIndex = currentIndex + 1;
         if (nextIndex < playlist.length) {
           const nextSong = playlist[nextIndex];
-          setCurrentIndex(nextIndex);
-          // Send a message to the TV window to play the next song
-          tvWindowRef.current?.postMessage({ type: 'PLAY_SONG', videoId: nextSong.id }, '*');
-          // Also update the URL to keep the title in sync if the user refreshes
-          tvWindowRef.current.location.href = `/karaoke-screen?videoId=${nextSong.id}&title=${encodeURIComponent(nextSong.title)}`;
-
+          handlePlay(nextSong, nextIndex);
         } else {
           // Playlist finished
           setIsPlaying(false);
           tvWindowRef.current?.close();
+          playApplause();
         }
       }
     };
@@ -216,6 +216,11 @@ export default function KaraokePage() {
                     ))}
                 </div>
             )}
+             <div className="mt-4">
+              <Button onClick={playApplause} className="w-full">
+                👏 Tepuk Tangan
+              </Button>
+            </div>
         </div>
       </div>
     </div>
