@@ -5,7 +5,7 @@ import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import Image from 'next/image';
 import { Search, Plus, Play, Music, X, ListMusic, Mic } from 'lucide-react';
 import TVModePlayer from '@/components/tv-mode-player';
@@ -22,20 +22,9 @@ interface YouTubeVideo {
   viewCount: string | null;
 }
 
-const dummyResults: YouTubeVideo[] = songs.map(s => ({
-    id: s.youtubeId,
-    title: `${s.title} - ${s.artist} (Karaoke)`,
-    channelTitle: "Karaoke Channel",
-    description: "",
-    thumbnail: s.albumArtUrl,
-    embedUrl: `https://www.youtube.com/embed/${s.youtubeId}?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1`,
-    duration: null,
-    viewCount: null,
-}));
-
 export default function KaraokeHomePage() {
   const [q, setQ] = useState('');
-  const [results, setResults] = useState<YouTubeVideo[]>(dummyResults);
+  const [results, setResults] = useState<YouTubeVideo[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [playlist, setPlaylist] = useState<YouTubeVideo[]>([]);
@@ -90,7 +79,7 @@ export default function KaraokeHomePage() {
 
       try {
         const data = JSON.parse(event.data);
-        // Video has ended
+        // Video has ended (state 0)
         if (data.event === "onStateChange" && data.info === 0) {
           if (currentIndex < playlist.length - 1) {
             setCurrentIndex((prev) => prev + 1);
@@ -111,8 +100,8 @@ export default function KaraokeHomePage() {
   const renderResults = () => {
     if (loading) {
       return Array.from({ length: 5 }).map((_, i) => (
-        <Card key={i} className="flex gap-3 items-center p-2 bg-card/50">
-          <Skeleton className="w-24 h-16 rounded" />
+        <Card key={i} className="flex flex-col gap-2 p-2 bg-card/50">
+          <Skeleton className="w-full aspect-video rounded" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-5/6" />
             <Skeleton className="h-3 w-3/6" />
@@ -123,26 +112,26 @@ export default function KaraokeHomePage() {
 
     if(results.length === 0 && !loading) {
         return (
-            <div className="text-center text-muted-foreground pt-8">
+            <div className="text-center text-muted-foreground pt-8 col-span-1 md:col-span-2 lg:col-span-3">
                 <p>No songs found. Try another keyword.</p>
             </div>
         );
     }
 
     return results.map((r) => (
-      <Card key={r.id} className="p-3 bg-gray-800 rounded-xl flex justify-between items-center hover:bg-gray-700">
-        <div className="flex items-center gap-3 overflow-hidden">
-            <Image src={r.thumbnail} alt={r.title} width={64} height={42} className="w-16 h-11 object-cover rounded" />
-            <span className="font-semibold truncate">{r.title}</span>
+      <Card key={r.id} className="p-3 bg-gray-800 rounded-xl flex flex-col justify-between hover:bg-gray-700 transition-colors">
+        <div className="flex-grow">
+            <Image src={r.thumbnail} alt={r.title} width={320} height={180} className="w-full object-cover rounded-md mb-2 aspect-video" />
+            <p className="font-semibold truncate text-sm">{r.title}</p>
         </div>
-        <Button onClick={() => addToPlaylist(r)} size="sm" className="bg-green-600 hover:bg-green-500">
-            <Plus className="mr-2 h-4 w-4" /> Add
+        <Button onClick={() => addToPlaylist(r)} size="sm" className="bg-green-600 hover:bg-green-500 w-full mt-3">
+            <Plus className="mr-2 h-4 w-4" /> Add to Playlist
         </Button>
       </Card>
     ));
   }
   
-  if (showPlayer) {
+  if (showPlayer && playlist.length > 0) {
       return <TVModePlayer ref={playerRef} videos={playlist} initialIndex={currentIndex} onNext={() => setCurrentIndex(p => p + 1)} onPrev={() => setCurrentIndex(p => p - 1)} />
   }
 
@@ -150,9 +139,9 @@ export default function KaraokeHomePage() {
     <div className="container mx-auto px-4 py-8">
       <header className="mb-8 text-center">
         <h1 className="text-3xl font-bold tracking-tight flex items-center justify-center gap-2">
-            <Mic className="h-8 w-8 text-primary" /> M01Karaoke Studio Mode
+            <Mic className="h-8 w-8 text-primary" /> M01Karaoke Studio
         </h1>
-        <p className="text-muted-foreground">Search, build your queue, and start singing.</p>
+        <p className="text-muted-foreground">Search for a song, build your queue, and start singing.</p>
       </header>
 
       <form onSubmit={doSearch} className="mb-6 flex items-center gap-2 max-w-lg mx-auto">
@@ -161,7 +150,7 @@ export default function KaraokeHomePage() {
           <Input
             value={q}
             onChange={e => setQ(e.target.value)}
-            placeholder="Search for any song..."
+            placeholder="Search for any song or artist..."
             className="w-full pl-10 h-12 text-base"
           />
         </div>
@@ -177,10 +166,10 @@ export default function KaraokeHomePage() {
         </Card>
       )}
 
-      <div className="grid md:grid-cols-2 gap-8 mt-10">
-        <div>
-          <h2 className="text-xl font-bold mb-3 flex items-center gap-2"><Music className="h-5 w-5"/> Song List</h2>
-          <div className="space-y-3 h-[60vh] overflow-y-auto pr-2 rounded-lg">
+      <div className="grid lg:grid-cols-3 gap-8 mt-10">
+        <div className="lg:col-span-2">
+          <h2 className="text-xl font-bold mb-3 flex items-center gap-2"><Music className="h-5 w-5"/> Search Results</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 h-[60vh] overflow-y-auto pr-2 rounded-lg">
             {renderResults()}
           </div>
         </div>
