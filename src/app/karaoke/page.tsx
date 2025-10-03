@@ -13,19 +13,12 @@ interface YouTubeVideo {
   id: string;
   title: string;
   thumbnail: string;
-}
-
-interface YouTubeSearchResult {
-    id: { videoId: string };
-    snippet: {
-        title: string;
-        thumbnails: { medium: { url: string } };
-    }
+  embedUrl: string;
 }
 
 export default function KaraokePage() {
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<YouTubeSearchResult[]>([]);
+  const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [playlist, setPlaylist] = useState<YouTubeVideo[]>([]);
@@ -57,13 +50,14 @@ export default function KaraokePage() {
     }
   }
 
-  const addToPlaylist = (video: YouTubeSearchResult) => {
+  const addToPlaylist = (video: any) => {
     setPlaylist((prev) => [
       ...prev,
       {
-        title: video.snippet.title,
-        id: video.id.videoId,
-        thumbnail: video.snippet.thumbnails?.medium?.url,
+        title: video.title,
+        id: video.id,
+        thumbnail: video.thumbnail,
+        embedUrl: video.embedUrl,
       },
     ]);
   };
@@ -146,12 +140,12 @@ export default function KaraokePage() {
     }
 
     return results.map((r) => (
-      <Card key={r.id.videoId} className="p-3 bg-gray-800 rounded-xl flex flex-col justify-between hover:bg-gray-700 transition-colors group">
+      <Card key={r.id} className="p-3 bg-gray-800 rounded-xl flex flex-col justify-between hover:bg-gray-700 transition-colors group">
         <div className="flex-grow">
             <div className="relative aspect-video w-full overflow-hidden rounded-md mb-2">
-                <Image src={r.snippet.thumbnails.medium.url} alt={r.snippet.title} fill className="object-cover transition-transform group-hover:scale-105" />
+                <Image src={r.thumbnail || `https://i.ytimg.com/vi/${r.id}/mqdefault.jpg`} alt={r.title} fill className="object-cover transition-transform group-hover:scale-105" />
             </div>
-            <p className="font-semibold truncate text-sm leading-tight">{r.snippet.title}</p>
+            <p className="font-semibold truncate text-sm leading-tight">{r.title}</p>
         </div>
         <Button onClick={() => addToPlaylist(r)} size="sm" className="bg-green-600 hover:bg-green-500 w-full mt-3">
             <Plus className="mr-2 h-4 w-4" /> Tambah ke Playlist
