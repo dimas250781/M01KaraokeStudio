@@ -83,13 +83,8 @@ export default function TVModePlayer({ videos = [], initialIndex = 0 }: { videos
     if (!elem) return;
 
     if (!document.fullscreenElement) {
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen();
-      } else if ((elem as any).webkitRequestFullscreen) { /* Safari */
-        (elem as any).webkitRequestFullscreen();
-      } else if ((elem as any).msRequestFullscreen) { /* IE11 */
-        (elem as any).msRequestFullscreen();
-      }
+        if (elem.requestFullscreen) elem.requestFullscreen();
+        else if ((elem as any).webkitRequestFullscreen) (elem as any).webkitRequestFullscreen();
     } else {
       if (document.exitFullscreen) {
         document.exitFullscreen();
