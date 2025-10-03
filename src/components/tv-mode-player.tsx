@@ -25,6 +25,7 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const playerContainerRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // 🧠 Pantau perubahan fullscreen
   useEffect(() => {
@@ -46,23 +47,51 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
     setIsPlaying(true);
     setCurrentIndex((prev) => (prev - 1 + videos.length) % videos.length);
   };
+
+  const postPlayerCommand = (func: string, args = "") => {
+    iframeRef.current?.contentWindow?.postMessage(
+      `{\'\'\'event\'\'\':\'\'\'command\'\'\',\'\'\'func\'\'\':\'\'\'${func}\'\'\',\'\'\'args\'\'\':\'\'\'${args}\'\'\'}`,
+      "*"
+    );
+  };
   
   const handleTogglePlay = () => {
+      if (isPlaying) {
+        postPlayerCommand('pauseVideo');
+      } else {
+        postPlayerCommand('playVideo');
+      }
       setIsPlaying(prev => !prev);
   }
 
+  // 🪄 Masuk & Keluar dari fullscreen
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
       const elem = playerContainerRef.current;
       if (elem?.requestFullscreen) elem.requestFullscreen();
+      else if ((elem as any)?.webkitRequestFullscreen) (elem as any).webkitRequestFullscreen();
+      else if ((elem as any)?.msRequestFullscreen) (elem as any).msRequestFullscreen();
+
     } else {
       if (document.exitFullscreen) document.exitFullscreen();
     }
   };
+
+  // ▶️ Mulai karaoke
+  const playVideo = () => {
+    if (!isFullScreen) {
+      toggleFullScreen();
+    }
+    if (!isPlaying) {
+      setIsPlaying(true);
+      postPlayerCommand("playVideo");
+    }
+  };
   
-  // Update embedUrl based on isPlaying state
+  // Update embedUrl. We keep autoplay=1 to start the first video automatically.
+  // Subsequent controls will be via postMessage.
   const embedUrl = currentVideo?.embedUrl ? 
-    `${currentVideo.embedUrl}${isPlaying ? '&autoplay=1' : '&autoplay=0'}${isMuted ? '&mute=1' : '&mute=0'}` 
+    `${currentVideo.embedUrl}${isMuted ? '&mute=1' : '&mute=0'}` 
     : '';
 
   if (!videos || videos.length === 0) {
@@ -77,7 +106,8 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
     <div ref={playerContainerRef} className={cn("relative w-full aspect-video bg-black rounded-lg overflow-hidden group/player", isFullScreen ? "h-screen w-screen" : "")}>
         {currentVideo && (
             <iframe
-                key={currentVideo.id + (isPlaying ? '-playing' : '-paused')} // Re-mount iframe to apply autoplay
+                ref={iframeRef}
+                key={currentVideo.id} // Key change will re-mount, which is what we want for next/prev
                 src={embedUrl}
                 title={currentVideo.title}
                 frameBorder="0"

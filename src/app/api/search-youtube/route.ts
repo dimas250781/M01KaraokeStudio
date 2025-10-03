@@ -93,7 +93,7 @@ export async function GET(request: Request) {
         thumbnail: snip.thumbnails?.high?.url || snip.thumbnails?.default?.url,
         duration: vdet.contentDetails?.duration || null,
         viewCount: vdet.statistics?.viewCount || null,
-        embedUrl: `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&showinfo=0&iv_load_policy=3`
+        embedUrl: `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1`
       };
     });
 
