@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, Heart, User } from 'lucide-react';
+import { Home, Mic, Heart, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   // { href: '/', label: 'Home', icon: Home },
-  { href: '/search', label: 'Search', icon: Search },
+  { href: '/karaoke', label: 'Karaoke', icon: Mic },
   { href: '/favorites', label: 'Favorites', icon: Heart },
   { href: '/profile', label: 'Profile', icon: User },
 ];

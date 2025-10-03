@@ -15,9 +15,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Since page.tsx is now effectively search, redirect root to /search
-  const RedirectToSearch = () => {
-    redirect('/search');
+  // Since page.tsx is now effectively search, redirect root to /karaoke
+  const RedirectToKaraoke = () => {
+    redirect('/karaoke');
   }
   
   return (
@@ -29,7 +29,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <AppShell>
-         { (children as any)?.type.displayName === 'HomePage' ? <RedirectToSearch /> : children }
+         { (children as any)?.type.displayName === 'HomePage' ? <RedirectToKaraoke /> : children }
         </AppShell>
         <Toaster />
       </body>
