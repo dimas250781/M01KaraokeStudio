@@ -110,7 +110,7 @@ export default function TVModePlayer({ videos = [], initialIndex = 0 }: { videos
   }
 
   return (
-    <div ref={playerContainerRef} className={cn("relative w-full aspect-video bg-black rounded-lg overflow-hidden group/player", isFullScreen ? "h-screen w-screen" : "")}>
+    <div ref={playerContainerRef} className={cn("relative w-full aspect-video bg-black rounded-lg overflow-hidden group/player", isFullScreen ? "h-screen w-screen tv-mode" : "")}>
         {currentVideo && (
             <iframe
                 ref={iframeRef}
