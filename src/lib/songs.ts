@@ -34,7 +34,7 @@ export const songs: Song[] = [
       "Let the music take control",
       "And free your futuristic soul",
     ],
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "l9ZqXlHLyao",
   },
   {
     id: '2',
@@ -53,7 +53,7 @@ export const songs: Song[] = [
       "Wishing you were by my side",
       "Nowhere to run, nowhere to hide",
     ],
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "q0aZ1R6rJ0g",
   },
   {
     id: '3',
@@ -72,7 +72,7 @@ export const songs: Song[] = [
       "Across the universe I roam",
       "The endless space, I call it home",
     ],
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "X2m7p1uHdEk",
   },
     {
     id: '4',
@@ -91,7 +91,7 @@ export const songs: Song[] = [
       "Our love is vast, an endless sea",
       "Forever, you belong to me",
     ],
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "y6120QOlsfU",
   },
   {
     id: '5',
@@ -110,7 +110,7 @@ export const songs: Song[] = [
         "The engine hums a steady tune",
         "Beneath the pale and silver moon",
     ],
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "3JZ_D3ELwOQ",
   },
   {
     id: '6',
@@ -129,7 +129,7 @@ export const songs: Song[] = [
       "I am the king of all I see",
       "A crowning moment, finally",
     ],
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "ktvTqknDobU",
   },
   {
     id: '7',

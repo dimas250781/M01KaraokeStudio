@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
-import { Search, Plus, Play, Music, X } from 'lucide-react';
+import { Search, Plus, Play, Music, X, ListMusic, Mic } from 'lucide-react';
 import TVModePlayer from '@/components/tv-mode-player';
+import { songs } from '@/lib/songs';
 
 interface YouTubeVideo {
   id: string;
@@ -21,38 +22,16 @@ interface YouTubeVideo {
   viewCount: string | null;
 }
 
-const dummyResults: YouTubeVideo[] = [
-    { 
-        id: "q0aZ1R6rJ0g",
-        title: "Dewa 19 - Kangen (Karaoke)", 
-        channelTitle: "Karaoke Official",
-        description: "",
-        thumbnail: "https://i.ytimg.com/vi/q0aZ1R6rJ0g/hqdefault.jpg",
-        embedUrl: "https://www.youtube.com/embed/q0aZ1R6rJ0g?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1",
-        duration: null,
-        viewCount: null,
-    },
-    { 
-        id: "l9ZqXlHLyao",
-        title: "Noah - Separuh Aku (Karaoke)", 
-        channelTitle: "Karaoke Hits",
-        description: "",
-        thumbnail: "https://i.ytimg.com/vi/l9ZqXlHLyao/hqdefault.jpg",
-        embedUrl: "https://www.youtube.com/embed/l9ZqXlHLyao?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1",
-        duration: null,
-        viewCount: null,
-    },
-    { 
-        id: "X2m7p1uHdEk",
-        title: "Sheila On 7 - Dan (Karaoke)", 
-        channelTitle: "Sing King",
-        description: "",
-        thumbnail: "https://i.ytimg.com/vi/X2m7p1uHdEk/hqdefault.jpg",
-        embedUrl: "https://www.youtube.com/embed/X2m7p1uHdEk?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1",
-        duration: null,
-        viewCount: null,
-    },
-];
+const dummyResults: YouTubeVideo[] = songs.map(s => ({
+    id: s.youtubeId,
+    title: `${s.title} - ${s.artist} (Karaoke)`,
+    channelTitle: "Karaoke Channel",
+    description: "",
+    thumbnail: s.albumArtUrl,
+    embedUrl: `https://www.youtube.com/embed/${s.youtubeId}?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1`,
+    duration: null,
+    viewCount: null,
+}));
 
 export default function KaraokeHomePage() {
   const [q, setQ] = useState('');
@@ -60,8 +39,10 @@ export default function KaraokeHomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [playlist, setPlaylist] = useState<YouTubeVideo[]>([]);
-  const [initialIndex, setInitialIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [showPlayer, setShowPlayer] = useState(false);
+  
+  const playerRef = useRef<{ enterFullScreen: () => void }>(null);
 
   async function doSearch(e?: React.FormEvent) {
     e?.preventDefault();
@@ -70,8 +51,6 @@ export default function KaraokeHomePage() {
     setLoading(true);
     setError(null);
     setResults([]);
-    // Don't hide the player on new search
-    // setShowPlayer(false);
 
     try {
       const resp = await axios.get('/api/search-youtube', { params: { q } });
@@ -92,16 +71,47 @@ export default function KaraokeHomePage() {
   const removeFromPlaylist = (index: number) => {
     setPlaylist((prev) => prev.filter((_, i) => i !== index));
   };
-
-  const handlePlayFromPlaylist = (index: number) => {
-    setInitialIndex(index);
-    setShowPlayer(true);
+  
+  const startPlaylist = () => {
+    if (playlist.length > 0) {
+      setCurrentIndex(0);
+      setShowPlayer(true);
+      // Give it a moment for the player to render before going fullscreen
+      setTimeout(() => {
+        playerRef.current?.enterFullScreen();
+      }, 100);
+    }
   };
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Check if the origin is YouTube
+      if (event.origin !== 'https://www.youtube.com') return;
+
+      try {
+        const data = JSON.parse(event.data);
+        // Video has ended
+        if (data.event === "onStateChange" && data.info === 0) {
+          if (currentIndex < playlist.length - 1) {
+            setCurrentIndex((prev) => prev + 1);
+          } else {
+            setShowPlayer(false); // All songs finished, exit player
+          }
+        }
+      } catch (error) {
+        // Not a JSON message, ignore
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [currentIndex, playlist.length]);
+  
 
   const renderResults = () => {
     if (loading) {
       return Array.from({ length: 5 }).map((_, i) => (
-        <Card key={i} className="flex gap-3 items-center p-2">
+        <Card key={i} className="flex gap-3 items-center p-2 bg-card/50">
           <Skeleton className="w-24 h-16 rounded" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-5/6" />
@@ -120,33 +130,38 @@ export default function KaraokeHomePage() {
     }
 
     return results.map((r) => (
-      <Card key={r.id} className="p-2 flex gap-3 items-center hover:bg-accent transition-colors">
-        <Image src={r.thumbnail} alt={r.title} width={96} height={64} className="w-24 h-16 object-cover rounded" />
-        <div className="flex-1 overflow-hidden">
-          <div className="font-semibold truncate">{r.title}</div>
-          <div className="text-sm text-muted-foreground truncate">{r.channelTitle}</div>
+      <Card key={r.id} className="p-3 bg-gray-800 rounded-xl flex justify-between items-center hover:bg-gray-700">
+        <div className="flex items-center gap-3 overflow-hidden">
+            <Image src={r.thumbnail} alt={r.title} width={64} height={42} className="w-16 h-11 object-cover rounded" />
+            <span className="font-semibold truncate">{r.title}</span>
         </div>
-        <Button onClick={() => addToPlaylist(r)} size="sm" variant="outline">
-            <Plus className="mr-2 h-4 w-4" /> Queue
+        <Button onClick={() => addToPlaylist(r)} size="sm" className="bg-green-600 hover:bg-green-500">
+            <Plus className="mr-2 h-4 w-4" /> Add
         </Button>
       </Card>
     ));
   }
+  
+  if (showPlayer) {
+      return <TVModePlayer ref={playerRef} videos={playlist} initialIndex={currentIndex} onNext={() => setCurrentIndex(p => p + 1)} onPrev={() => setCurrentIndex(p => p - 1)} />
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Search Karaoke Songs</h1>
-        <p className="text-muted-foreground">Find any song on YouTube and start singing.</p>
+      <header className="mb-8 text-center">
+        <h1 className="text-3xl font-bold tracking-tight flex items-center justify-center gap-2">
+            <Mic className="h-8 w-8 text-primary" /> M01Karaoke Studio Mode
+        </h1>
+        <p className="text-muted-foreground">Search, build your queue, and start singing.</p>
       </header>
-      
-      <form onSubmit={doSearch} className="mb-6 flex items-center gap-2">
+
+      <form onSubmit={doSearch} className="mb-6 flex items-center gap-2 max-w-lg mx-auto">
         <div className="relative flex-grow">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             value={q}
             onChange={e => setQ(e.target.value)}
-            placeholder="Search by title, artist, or lyrics..."
+            placeholder="Search for any song..."
             className="w-full pl-10 h-12 text-base"
           />
         </div>
@@ -154,59 +169,57 @@ export default function KaraokeHomePage() {
           {loading ? 'Searching...' : 'Search'}
         </Button>
       </form>
-
+      
       {error && (
-        <Card className="bg-destructive/20 border-destructive text-destructive-foreground p-4 mb-6">
+        <Card className="bg-destructive/20 border-destructive text-destructive-foreground p-4 mb-6 max-w-lg mx-auto">
           <p className="font-bold">Error</p>
           <p>{error}</p>
         </Card>
       )}
 
-      <div className="grid md:grid-cols-3 gap-8">
-        <div className="md:col-span-2">
-          {showPlayer ? (
-            <TVModePlayer videos={playlist} initialIndex={initialIndex} />
-          ) : (
-              <Card className="md:col-span-2 flex items-center justify-center aspect-video border-dashed">
-                <div className="text-center text-muted-foreground">
-                  <Music className="mx-auto h-12 w-12 mb-4" />
-                  <h3 className="text-lg font-semibold">Your Karaoke Player</h3>
-                  <p>Search for songs and add them to the queue to start singing.</p>
-                </div>
-              </Card>
-          )}
+      <div className="grid md:grid-cols-2 gap-8 mt-10">
+        <div>
+          <h2 className="text-xl font-bold mb-3 flex items-center gap-2"><Music className="h-5 w-5"/> Song List</h2>
+          <div className="space-y-3 h-[60vh] overflow-y-auto pr-2 rounded-lg">
+            {renderResults()}
+          </div>
         </div>
-
-        <div className="space-y-3">
-            <div className="space-y-2 h-[30vh] overflow-y-auto pr-2">
-                <h3 className="text-xl font-semibold">Queue</h3>
-                {playlist.length === 0 ? (
-                    <div className="text-center text-muted-foreground pt-4">Your queue is empty.</div>
-                ) : (
-                    playlist.map((r, index) => (
-                        <Card key={`${r.id}-${index}`} className="p-2 flex gap-3 items-center hover:bg-accent/50 transition-colors group">
-                            <span className="text-muted-foreground font-bold">{index + 1}</span>
+        <div>
+            <h2 className="text-xl font-bold mb-3 flex items-center gap-2"><ListMusic className="h-5 w-5"/> Your Playlist</h2>
+            {playlist.length === 0 ? (
+                <div className="h-[60vh] flex items-center justify-center text-muted-foreground border-2 border-dashed border-border rounded-lg">
+                    <p>Your playlist is empty.</p>
+                </div>
+            ) : (
+                <div className="space-y-2 h-[60vh] overflow-y-auto pr-2">
+                    {playlist.map((r, index) => (
+                        <Card key={`${r.id}-${index}`} className={`p-2 flex gap-3 items-center group transition-colors ${index === currentIndex && showPlayer ? 'bg-primary/20 border-primary' : 'bg-gray-800'}`}>
+                            <span className="text-muted-foreground font-bold w-6 text-center">{index + 1}</span>
                             <Image src={r.thumbnail} alt={r.title} width={64} height={42} className="w-16 h-11 object-cover rounded" />
                             <div className="flex-1 overflow-hidden">
                                 <div className="font-semibold truncate text-sm">{r.title}</div>
                             </div>
-                            <Button onClick={() => handlePlayFromPlaylist(index)} size="icon" variant="ghost" className="h-8 w-8">
-                                <Play className="h-4 w-4" />
-                            </Button>
-                            <Button onClick={() => removeFromPlaylist(index)} size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button onClick={() => removeFromPlaylist(index)} size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive">
                                 <X className="h-4 w-4" />
                             </Button>
                         </Card>
-                    ))
-                )}
-            </div>
-            <div className="space-y-2 h-[calc(60vh-4rem)] overflow-y-auto pr-2 border-t pt-4">
-                <h3 className="text-xl font-semibold">Search Results</h3>
-                {renderResults()}
-            </div>
+                    ))}
+                </div>
+            )}
         </div>
       </div>
+      
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-sm border-t flex justify-center">
+        <Button
+          onClick={startPlaylist}
+          disabled={playlist.length === 0}
+          size="lg"
+          className="text-xl px-10 py-6 h-auto bg-green-600 hover:bg-green-500 disabled:opacity-40 shadow-lg shadow-green-500/20"
+        >
+          <Play className="mr-3 h-6 w-6" /> Start Karaoke
+        </Button>
+      </div>
+
     </div>
   );
-
-    
+}
