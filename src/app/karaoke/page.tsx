@@ -84,6 +84,10 @@ export default function KaraokePage() {
       // Otherwise, open a new window
       const newWindow = window.open(screenUrl, "karaokeTV", "width=1920,height=1080,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no");
       tvWindowRef.current = newWindow;
+      // Ask the new window to go fullscreen
+      setTimeout(() => {
+        newWindow?.postMessage({ type: "ENTER_FULLSCREEN" }, "*");
+      }, 1000); // Wait a bit for the window to be ready
     }
   };
 

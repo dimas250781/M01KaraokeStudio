@@ -69,6 +69,14 @@ function KaraokeScreenContent() {
         if (e.data?.type === "PLAY_SONG" && e.data?.videoId) {
             playerRef.current?.loadVideoById(e.data.videoId);
         }
+        if (e.data?.type === "ENTER_FULLSCREEN") {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+              elem.requestFullscreen().catch(err => console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`));
+            } else if ((elem as any).webkitRequestFullscreen) { /* Safari */
+              (elem as any).webkitRequestFullscreen();
+            }
+        }
     };
     window.addEventListener("message", listener);
     return () => window.removeEventListener("message", listener);
