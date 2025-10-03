@@ -21,9 +21,42 @@ interface YouTubeVideo {
   viewCount: string | null;
 }
 
-export default function SearchYouTubePage() {
+const dummyResults: YouTubeVideo[] = [
+    { 
+        id: "q0aZ1R6rJ0g",
+        title: "Dewa 19 - Kangen (Karaoke)", 
+        channelTitle: "Karaoke Official",
+        description: "",
+        thumbnail: "https://i.ytimg.com/vi/q0aZ1R6rJ0g/hqdefault.jpg",
+        embedUrl: "https://www.youtube.com/embed/q0aZ1R6rJ0g?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1",
+        duration: null,
+        viewCount: null,
+    },
+    { 
+        id: "l9ZqXlHLyao",
+        title: "Noah - Separuh Aku (Karaoke)", 
+        channelTitle: "Karaoke Hits",
+        description: "",
+        thumbnail: "https://i.ytimg.com/vi/l9ZqXlHLyao/hqdefault.jpg",
+        embedUrl: "https://www.youtube.com/embed/l9ZqXlHLyao?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1",
+        duration: null,
+        viewCount: null,
+    },
+    { 
+        id: "X2m7p1uHdEk",
+        title: "Sheila On 7 - Dan (Karaoke)", 
+        channelTitle: "Sing King",
+        description: "",
+        thumbnail: "https://i.ytimg.com/vi/X2m7p1uHdEk/hqdefault.jpg",
+        embedUrl: "https://www.youtube.com/embed/X2m7p1uHdEk?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1",
+        duration: null,
+        viewCount: null,
+    },
+];
+
+export default function KaraokeHomePage() {
   const [q, setQ] = useState('');
-  const [results, setResults] = useState<YouTubeVideo[]>([]);
+  const [results, setResults] = useState<YouTubeVideo[]>(dummyResults);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [playlist, setPlaylist] = useState<YouTubeVideo[]>([]);
@@ -71,7 +104,11 @@ export default function SearchYouTubePage() {
     }
 
     if(results.length === 0 && !loading) {
-        return null;
+        return (
+            <div className="text-center text-muted-foreground pt-8">
+                <p>No songs found. Try another keyword.</p>
+            </div>
+        );
     }
 
     return results.map((r, index) => (
