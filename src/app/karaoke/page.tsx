@@ -3,11 +3,9 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Search, Plus, X, ListMusic, Music, Mic, Tv } from "lucide-react";
+import { Search, Plus, X, ListMusic, Music, Mic, Play } from "lucide-react";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
-import MiniPlayer from "@/components/mini-player";
-import { openFullscreenOnTV } from "@/lib/open-tv";
 
 interface YouTubeVideo {
   id: string;
@@ -24,7 +22,6 @@ export default function KaraokePage() {
   const [playlist, setPlaylist] = useState<YouTubeVideo[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentVideoId, setCurrentVideoId] = useState<string | null>(null);
   const tvWindowRef = useRef<Window | null>(null);
 
   async function doSearch(e?: React.FormEvent) {
@@ -64,58 +61,53 @@ export default function KaraokePage() {
 
   const removeFromPlaylist = (index: number) => {
     setPlaylist((prev) => prev.filter((_, i) => i !== index));
+    if (index === currentIndex) {
+      setIsPlaying(false);
+    } else if (index < currentIndex) {
+      setCurrentIndex(prev => prev - 1);
+    }
   };
   
-  const playOnTV = () => {
-    if (playlist.length > 0) {
-      const firstVideoId = playlist[0].id;
-      setCurrentIndex(0);
-      setIsPlaying(true);
-      setCurrentVideoId(firstVideoId);
-      
-      if (tvWindowRef.current && !tvWindowRef.current.closed) {
-          tvWindowRef.current.location.href = `/karaoke-screen?videoId=${firstVideoId}`;
-          tvWindowRef.current.focus();
-      } else {
-          tvWindowRef.current = openFullscreenOnTV(firstVideoId);
-      }
+  const handlePlay = (song: YouTubeVideo, index: number) => {
+    if (!song || !song.id) return;
+
+    setCurrentIndex(index);
+    setIsPlaying(true);
+
+    const screenUrl = `/karaoke-screen?videoId=${song.id}&title=${encodeURIComponent(song.title)}`;
+    
+    if (tvWindowRef.current && !tvWindowRef.current.closed) {
+      tvWindowRef.current.location.href = screenUrl;
+      tvWindowRef.current.focus();
+    } else {
+      const newWindow = window.open(screenUrl, "karaokeTV", "width=1920,height=1080,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no");
+      tvWindowRef.current = newWindow;
     }
   };
 
+
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      // Check for message from YouTube player
-      if (event.origin === 'https://www.youtube.com' && event.data) {
-        try {
-            const data = JSON.parse(event.data);
-            // State 0 means video has ended
-            if (data.event === "onStateChange" && data.info === 0) {
-              const nextIndex = currentIndex + 1;
-              if (nextIndex < playlist.length) {
-                  setCurrentIndex(nextIndex);
-                  const nextVideoId = playlist[nextIndex].id;
-                  setCurrentVideoId(nextVideoId);
-                   if (tvWindowRef.current && !tvWindowRef.current.closed) {
-                       tvWindowRef.current.location.href = `/karaoke-screen?videoId=${nextVideoId}`;
-                   } else {
-                       setIsPlaying(false);
-                       setCurrentVideoId(null);
-                   }
-              } else {
-                setIsPlaying(false); // All songs finished
-                setCurrentVideoId(null);
-                tvWindowRef.current?.close();
-              }
-            }
-        } catch(e) {
-            // ignore non-json messages
+      if (event.source !== tvWindowRef.current) {
+        return;
+      }
+      
+      // Pesan dari layar karaoke bahwa lagu selesai
+      if (event.data.type === 'NEXT_SONG') {
+        const nextIndex = currentIndex + 1;
+        if (nextIndex < playlist.length) {
+          handlePlay(playlist[nextIndex], nextIndex);
+        } else {
+          setIsPlaying(false);
+          tvWindowRef.current?.close();
         }
       }
     };
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [currentIndex, playlist]);
+  }, [currentIndex, playlist, handlePlay]);
+
 
   const renderResults = () => {
     if (loading) {
@@ -140,14 +132,14 @@ export default function KaraokePage() {
     }
 
     return results.map((r) => (
-      <Card key={r.id} className="p-3 bg-gray-800 rounded-xl flex flex-col justify-between hover:bg-gray-700 transition-colors group">
+      <Card key={r.id} className="p-3 bg-card/80 rounded-xl flex flex-col justify-between hover:bg-card/90 transition-colors group">
         <div className="flex-grow">
             <div className="relative aspect-video w-full overflow-hidden rounded-md mb-2">
                 <Image src={r.thumbnail || `https://i.ytimg.com/vi/${r.id}/mqdefault.jpg`} alt={r.title} fill className="object-cover transition-transform group-hover:scale-105" />
             </div>
             <p className="font-semibold truncate text-sm leading-tight">{r.title}</p>
         </div>
-        <Button onClick={() => addToPlaylist(r)} size="sm" className="bg-green-600 hover:bg-green-500 w-full mt-3">
+        <Button onClick={() => addToPlaylist(r)} size="sm" className="bg-primary/80 hover:bg-primary w-full mt-3">
             <Plus className="mr-2 h-4 w-4" /> Tambah ke Playlist
         </Button>
       </Card>
@@ -155,7 +147,7 @@ export default function KaraokePage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8 pb-24">
       <header className="mb-8 text-center">
         <h1 className="text-3xl font-bold tracking-tight flex items-center justify-center gap-2">
             <Mic className="h-8 w-8 text-primary" /> M01Karaoke Studio
@@ -194,12 +186,15 @@ export default function KaraokePage() {
             ) : (
                 <div className="space-y-2 h-[60vh] overflow-y-auto pr-2">
                     {playlist.map((r, index) => (
-                        <Card key={`${r.id}-${index}`} className={`p-2 flex gap-3 items-center group transition-colors ${index === currentIndex && isPlaying ? 'bg-primary/20 border-primary' : 'bg-gray-800'}`}>
+                        <Card key={`${r.id}-${index}`} className={`p-2 flex gap-3 items-center group transition-colors ${index === currentIndex && isPlaying ? 'bg-primary/20 border-primary' : 'bg-card/80'}`}>
                             <span className="text-muted-foreground font-bold w-6 text-center">{index + 1}</span>
                             <Image src={r.thumbnail} alt={r.title} width={64} height={42} className="w-16 h-11 object-cover rounded" />
                             <div className="flex-1 overflow-hidden">
                                 <div className="font-semibold truncate text-sm">{r.title}</div>
                             </div>
+                            <Button onClick={() => handlePlay(r, index)} size="icon" variant="ghost" className="h-8 w-8 text-primary/80 hover:text-primary">
+                                <Play className="h-5 w-5" />
+                            </Button>
                             <Button onClick={() => removeFromPlaylist(index)} size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive">
                                 <X className="h-4 w-4" />
                             </Button>
@@ -209,21 +204,6 @@ export default function KaraokePage() {
             )}
         </div>
       </div>
-      
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-sm border-t flex justify-center">
-        <Button
-          onClick={playOnTV}
-          disabled={playlist.length === 0}
-          size="lg"
-          className="text-xl px-10 py-6 h-auto bg-green-600 hover:bg-green-500 disabled:opacity-40 shadow-lg shadow-green-500/20"
-        >
-          <Tv className="mr-3 h-6 w-6" /> Play on TV
-        </Button>
-      </div>
-      
-      {isPlaying && currentVideoId && (
-        <MiniPlayer videoId={currentVideoId} />
-      )}
     </div>
   );
 }
