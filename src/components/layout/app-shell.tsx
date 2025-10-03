@@ -17,7 +17,7 @@ const navItems = [
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
-  if (pathname.startsWith('/now-singing')) {
+  if (pathname.startsWith('/now-singing') || pathname === '/karaoke-screen') {
     return <>{children}</>;
   }
   
