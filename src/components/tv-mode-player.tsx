@@ -52,12 +52,11 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
   }
 
   const toggleFullScreen = () => {
-    if (!playerContainerRef.current) return;
-
-    if (!isFullScreen) {
-      playerContainerRef.current.requestFullscreen();
+    if (!document.fullscreenElement) {
+      const elem = playerContainerRef.current;
+      if (elem?.requestFullscreen) elem.requestFullscreen();
     } else {
-      document.exitFullscreen();
+      if (document.exitFullscreen) document.exitFullscreen();
     }
   };
   
