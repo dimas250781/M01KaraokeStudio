@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
-import { Search } from 'lucide-react';
+import { Search, Plus, Play, Music } from 'lucide-react';
 import TVModePlayer from '@/components/tv-mode-player';
 
 interface YouTubeVideo {
@@ -70,7 +70,8 @@ export default function KaraokeHomePage() {
     setLoading(true);
     setError(null);
     setResults([]);
-    setShowPlayer(false);
+    // Don't hide the player on new search
+    // setShowPlayer(false);
 
     try {
       const resp = await axios.get('/api/search-youtube', { params: { q } });
@@ -84,8 +85,11 @@ export default function KaraokeHomePage() {
     }
   }
 
-  const handlePlay = (index: number) => {
-    setPlaylist(results);
+  const addToPlaylist = (video: YouTubeVideo) => {
+    setPlaylist((prev) => [...prev, video]);
+  };
+
+  const handlePlayFromPlaylist = (index: number) => {
     setInitialIndex(index);
     setShowPlayer(true);
   };
@@ -111,14 +115,16 @@ export default function KaraokeHomePage() {
         );
     }
 
-    return results.map((r, index) => (
+    return results.map((r) => (
       <Card key={r.id} className="p-2 flex gap-3 items-center hover:bg-accent transition-colors">
         <Image src={r.thumbnail} alt={r.title} width={96} height={64} className="w-24 h-16 object-cover rounded" />
         <div className="flex-1 overflow-hidden">
           <div className="font-semibold truncate">{r.title}</div>
           <div className="text-sm text-muted-foreground truncate">{r.channelTitle}</div>
         </div>
-        <Button onClick={() => handlePlay(index)} size="sm">Play</Button>
+        <Button onClick={() => addToPlaylist(r)} size="sm" variant="outline">
+            <Plus className="mr-2 h-4 w-4" /> Queue
+        </Button>
       </Card>
     ));
   }
@@ -157,30 +163,43 @@ export default function KaraokeHomePage() {
           {showPlayer ? (
             <TVModePlayer videos={playlist} initialIndex={initialIndex} />
           ) : (
-            !loading && (
               <Card className="md:col-span-2 flex items-center justify-center aspect-video border-dashed">
                 <div className="text-center text-muted-foreground">
-                  <p>Search and select a song to play.</p>
+                  <Music className="mx-auto h-12 w-12 mb-4" />
+                  <h3 className="text-lg font-semibold">Your Karaoke Player</h3>
+                  <p>Search for songs and add them to the queue to start singing.</p>
                 </div>
               </Card>
-            )
-          )}
-          {loading && !showPlayer && (
-            <div className="md:col-span-2">
-              <Skeleton className="w-full aspect-video mb-4"/>
-              <Skeleton className="h-6 w-3/4 mb-2"/>
-              <Skeleton className="h-4 w-1/2"/>
-            </div>
           )}
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-xl font-semibold">Results</h3>
-          <div className="space-y-2 h-[60vh] overflow-y-auto pr-2">
-            {renderResults()}
-          </div>
+            <div className="space-y-2 h-[30vh] overflow-y-auto pr-2">
+                <h3 className="text-xl font-semibold">Queue</h3>
+                {playlist.length === 0 ? (
+                    <div className="text-center text-muted-foreground pt-4">Your queue is empty.</div>
+                ) : (
+                    playlist.map((r, index) => (
+                        <Card key={`${r.id}-${index}`} className="p-2 flex gap-3 items-center hover:bg-accent/50 transition-colors">
+                            <span className="text-muted-foreground font-bold">{index + 1}</span>
+                            <Image src={r.thumbnail} alt={r.title} width={64} height={42} className="w-16 h-11 object-cover rounded" />
+                            <div className="flex-1 overflow-hidden">
+                            <div className="font-semibold truncate text-sm">{r.title}</div>
+                            </div>
+                            <Button onClick={() => handlePlayFromPlaylist(index)} size="icon" variant="ghost" className="h-8 w-8">
+                                <Play className="h-4 w-4" />
+                            </Button>
+                        </Card>
+                    ))
+                )}
+            </div>
+            <div className="space-y-2 h-[calc(60vh-4rem)] overflow-y-auto pr-2 border-t pt-4">
+                <h3 className="text-xl font-semibold">Search Results</h3>
+                {renderResults()}
+            </div>
         </div>
       </div>
     </div>
   );
-}
+
+    
