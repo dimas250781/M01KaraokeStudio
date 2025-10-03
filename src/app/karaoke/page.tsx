@@ -3,10 +3,11 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Search, Plus, X, Play, ListMusic, Music, Mic } from "lucide-react";
+import { Search, Plus, X, ListMusic, Music, Mic, Tv } from "lucide-react";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import MiniPlayer from "@/components/mini-player";
+import { openFullscreenOnTV } from "@/lib/open-tv";
 
 interface YouTubeVideo {
   id: string;
@@ -30,6 +31,8 @@ export default function KaraokePage() {
   const [playlist, setPlaylist] = useState<YouTubeVideo[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [currentVideoId, setCurrentVideoId] = useState<string | null>(null);
+  const tvWindowRef = useRef<Window | null>(null);
 
   async function doSearch(e?: React.FormEvent) {
     e?.preventDefault();
@@ -68,26 +71,46 @@ export default function KaraokePage() {
   const removeFromPlaylist = (index: number) => {
     setPlaylist((prev) => prev.filter((_, i) => i !== index));
   };
-
-  const startPlaylist = () => {
+  
+  const playOnTV = () => {
     if (playlist.length > 0) {
+      const firstVideoId = playlist[0].id;
       setCurrentIndex(0);
       setIsPlaying(true);
+      setCurrentVideoId(firstVideoId);
+      
+      if (tvWindowRef.current && !tvWindowRef.current.closed) {
+          tvWindowRef.current.location.href = `/karaoke-screen?videoId=${firstVideoId}`;
+          tvWindowRef.current.focus();
+      } else {
+          tvWindowRef.current = openFullscreenOnTV(firstVideoId);
+      }
     }
   };
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      // Check if the origin is YouTube and it's a state change event
+      // Check for message from YouTube player
       if (event.origin === 'https://www.youtube.com' && event.data) {
         try {
             const data = JSON.parse(event.data);
             // State 0 means video has ended
             if (data.event === "onStateChange" && data.info === 0) {
-              if (currentIndex < playlist.length - 1) {
-                setCurrentIndex((prev) => prev + 1);
+              const nextIndex = currentIndex + 1;
+              if (nextIndex < playlist.length) {
+                  setCurrentIndex(nextIndex);
+                  const nextVideoId = playlist[nextIndex].id;
+                  setCurrentVideoId(nextVideoId);
+                   if (tvWindowRef.current && !tvWindowRef.current.closed) {
+                       tvWindowRef.current.location.href = `/karaoke-screen?videoId=${nextVideoId}`;
+                   } else {
+                       setIsPlaying(false);
+                       setCurrentVideoId(null);
+                   }
               } else {
                 setIsPlaying(false); // All songs finished
+                setCurrentVideoId(null);
+                tvWindowRef.current?.close();
               }
             }
         } catch(e) {
@@ -98,7 +121,7 @@ export default function KaraokePage() {
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [currentIndex, playlist.length]);
+  }, [currentIndex, playlist]);
 
   const renderResults = () => {
     if (loading) {
@@ -126,7 +149,7 @@ export default function KaraokePage() {
       <Card key={r.id.videoId} className="p-3 bg-gray-800 rounded-xl flex flex-col justify-between hover:bg-gray-700 transition-colors group">
         <div className="flex-grow">
             <div className="relative aspect-video w-full overflow-hidden rounded-md mb-2">
-                <Image src={r.snippet.thumbnails.medium.url} alt={r.snippet.title} layout="fill" className="object-cover transition-transform group-hover:scale-105" />
+                <Image src={r.snippet.thumbnails.medium.url} alt={r.snippet.title} fill className="object-cover transition-transform group-hover:scale-105" />
             </div>
             <p className="font-semibold truncate text-sm leading-tight">{r.snippet.title}</p>
         </div>
@@ -195,20 +218,18 @@ export default function KaraokePage() {
       
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-sm border-t flex justify-center">
         <Button
-          onClick={startPlaylist}
+          onClick={playOnTV}
           disabled={playlist.length === 0}
           size="lg"
           className="text-xl px-10 py-6 h-auto bg-green-600 hover:bg-green-500 disabled:opacity-40 shadow-lg shadow-green-500/20"
         >
-          <Play className="mr-3 h-6 w-6" /> Mulai Karaoke
+          <Tv className="mr-3 h-6 w-6" /> Play on TV
         </Button>
       </div>
       
-      {isPlaying && playlist[currentIndex] && (
-        <MiniPlayer videoId={playlist[currentIndex].id} />
+      {isPlaying && currentVideoId && (
+        <MiniPlayer videoId={currentVideoId} />
       )}
     </div>
   );
 }
-
-    
