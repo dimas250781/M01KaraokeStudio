@@ -46,8 +46,10 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
   };
 
   const handlePrev = () => {
-    setIsPlaying(true);
-    setCurrentIndex((prev) => (prev - 1 + videos.length) % videos.length);
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+      setIsPlaying(false); // Start prev video paused
+    }
   };
 
   const postPlayerCommand = (func: string, args: string | number[] = "") => {
@@ -96,8 +98,7 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
       toggleFullScreen();
     }
     if (!isPlaying) {
-      setIsPlaying(true);
-      postPlayerCommand("playVideo");
+        handleTogglePlay();
     }
   };
   
@@ -135,13 +136,13 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
         </div>
         <div className="p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={handlePrev}>
+            <Button variant="ghost" size="icon" onClick={handlePrev} disabled={currentIndex === 0}>
               <SkipBack className="h-6 w-6" />
             </Button>
             <Button variant="ghost" size="icon" className="h-12 w-12" onClick={handleTogglePlay}>
               {isPlaying ? <Pause className="h-8 w-8" /> : <Play className="h-8 w-8" />}
             </Button>
-            <Button variant="ghost" size="icon" onClick={handleNext}>
+            <Button variant="ghost" size="icon" onClick={handleNext} disabled={currentIndex === videos.length - 1}>
               <SkipForward className="h-6 w-6" />
             </Button>
             <Button variant="ghost" size="icon" onClick={() => setIsMuted(prev => !prev)}>
