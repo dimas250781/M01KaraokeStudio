@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef } from 'react';
 function KaraokeScreenContent() {
   const searchParams = useSearchParams();
   const videoId = searchParams.get('videoId');
+  const title = searchParams.get('title');
   const playerRef = useRef<any>(null);
 
   useEffect(() => {
@@ -31,10 +32,7 @@ function KaraokeScreenContent() {
               if (event.data === 0) {
                  // Inform the main window that the song has ended
                 if (window.opener) {
-                    window.opener.postMessage(
-                        JSON.stringify({ event: "onStateChange", info: 0 }),
-                        window.location.origin
-                    );
+                    window.opener.postMessage({ type: "NEXT_SONG" }, "*");
                 }
               }
             },
@@ -51,12 +49,13 @@ function KaraokeScreenContent() {
         const tag = document.createElement('script');
         tag.src = "https://www.youtube.com/iframe_api";
         const firstScriptTag = document.getElementsByTagName('script')[0];
-        if(firstScriptTag.parentNode) {
+        if(firstScriptTag?.parentNode) {
             firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
         }
         (window as any).onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
     }
 
+    // Cleanup player on component unmount
     return () => {
         if(playerRef.current) {
             playerRef.current.destroy();
@@ -64,6 +63,17 @@ function KaraokeScreenContent() {
         }
     }
   }, [videoId]);
+  
+  useEffect(() => {
+    const listener = (e: MessageEvent) => {
+        if (e.data?.type === "PLAY_SONG" && e.data?.videoId) {
+            playerRef.current?.loadVideoById(e.data.videoId);
+        }
+    };
+    window.addEventListener("message", listener);
+    return () => window.removeEventListener("message", listener);
+  }, []);
+
   
   if (!videoId) {
     return (
@@ -74,8 +84,13 @@ function KaraokeScreenContent() {
   }
 
   return (
-    <div className="w-screen h-screen bg-black">
+    <div className="w-screen h-screen bg-black overflow-hidden relative">
       <div id="tv-player" className="w-full h-full" />
+       {title && (
+        <div className="absolute bottom-5 left-0 right-0 w-full text-center text-white text-2xl font-bold p-4 bg-gradient-to-t from-black/70 to-transparent" style={{ textShadow: "2px 2px 8px rgba(0,0,0,0.9)" }}>
+          🎤 {decodeURIComponent(title)}
+        </div>
+      )}
     </div>
   );
 }

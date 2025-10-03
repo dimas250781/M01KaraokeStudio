@@ -77,9 +77,12 @@ export default function KaraokePage() {
     const screenUrl = `/karaoke-screen?videoId=${song.id}&title=${encodeURIComponent(song.title)}`;
     
     if (tvWindowRef.current && !tvWindowRef.current.closed) {
-      tvWindowRef.current.location.href = screenUrl;
+      // If window is already open, just send a message to play the new song
+      tvWindowRef.current.postMessage({ type: 'PLAY_SONG', videoId: song.id }, '*');
+      tvWindowRef.current.location.href = screenUrl; // Also update URL to keep title in sync
       tvWindowRef.current.focus();
     } else {
+      // Otherwise, open a new window
       const newWindow = window.open(screenUrl, "karaokeTV", "width=1920,height=1080,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no");
       tvWindowRef.current = newWindow;
     }
@@ -88,16 +91,18 @@ export default function KaraokePage() {
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      // Ensure the message is from our TV window
       if (event.source !== tvWindowRef.current) {
         return;
       }
       
-      // Pesan dari layar karaoke bahwa lagu selesai
+      // Message from karaoke screen that the song has ended
       if (event.data.type === 'NEXT_SONG') {
         const nextIndex = currentIndex + 1;
         if (nextIndex < playlist.length) {
           handlePlay(playlist[nextIndex], nextIndex);
         } else {
+          // Playlist finished
           setIsPlaying(false);
           tvWindowRef.current?.close();
         }
@@ -106,7 +111,7 @@ export default function KaraokePage() {
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [currentIndex, playlist, handlePlay]);
+  }, [currentIndex, playlist]); // Dependency array needs `handlePlay` logic implicitly via `playlist` and `currentIndex`
 
 
   const renderResults = () => {
