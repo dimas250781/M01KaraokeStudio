@@ -48,9 +48,13 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
     setCurrentIndex((prev) => (prev - 1 + videos.length) % videos.length);
   };
 
-  const postPlayerCommand = (func: string, args = "") => {
+  const postPlayerCommand = (func: string, args: string | number[] = "") => {
     iframeRef.current?.contentWindow?.postMessage(
-      `{\'\'\'event\'\'\':\'\'\'command\'\'\',\'\'\'func\'\'\':\'\'\'${func}\'\'\',\'\'\'args\'\'\':\'\'\'${args}\'\'\'}`,
+      JSON.stringify({
+        event: "command",
+        func: func,
+        args: args,
+      }),
       "*"
     );
   };
@@ -68,12 +72,17 @@ export default function TVModePlayer({ videos = [] }: { videos: Video[] }) {
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
       const elem = playerContainerRef.current;
-      if (elem?.requestFullscreen) elem.requestFullscreen();
-      else if ((elem as any)?.webkitRequestFullscreen) (elem as any).webkitRequestFullscreen();
-      else if ((elem as any)?.msRequestFullscreen) (elem as any).msRequestFullscreen();
-
+      if (elem?.requestFullscreen) {
+        elem.requestFullscreen();
+      } else if ((elem as any)?.webkitRequestFullscreen) { /* Safari */
+        (elem as any).webkitRequestFullscreen();
+      } else if ((elem as any)?.msRequestFullscreen) { /* IE11 */
+        (elem as any).msRequestFullscreen();
+      }
     } else {
-      if (document.exitFullscreen) document.exitFullscreen();
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
     }
   };
 
